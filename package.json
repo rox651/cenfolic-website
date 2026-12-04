@@ -3,6 +3,7 @@
   "type": "module",
   "version": "0.0.1",
   "scripts": {
+    "test:tts": "node --test tests/devotional-tts.test.mjs && python3 -B -m unittest discover -s scripts -p test_generate_devocional_elevenlabs.py",
     "dev": "astro dev",
     "build": "astro build",
     "postbuild": "node scripts/generate-images.mjs",

@@ -138,6 +138,8 @@ jobs:
           bun run build
         env:
           OPEN_AI_KEY: ${{ secrets.OPEN_AI_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          DEVOTIONAL_TTS_PROVIDER: ${{ vars.DEVOTIONAL_TTS_PROVIDER }}
           MAX_MEDIA_CHANGES: "3"
 
       - name: Copy audio files to dist
