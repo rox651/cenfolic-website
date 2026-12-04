@@ -41,7 +41,7 @@ class ElevenLabsScriptTests(unittest.TestCase):
             self.assertFalse(output.exists())
             self.assertIn('5 caracteres', stdout.getvalue())
 
-    def test_sends_yorman_v4_settings_and_saves_mp3_using_mock(self):
+    def test_sends_diego_v4_settings_and_saves_mp3_using_mock(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source, output = root / 'input.txt', root / 'audio.mp3'
@@ -55,8 +55,8 @@ class ElevenLabsScriptTests(unittest.TestCase):
             request.assert_called_once()
             req = request.call_args.args[0]
             self.assertEqual(req.get_method(), 'POST')
-            self.assertEqual(req.full_url, 'https://api.elevenlabs.io/v1/text-to-speech/VVBVYefvg7r5n2yHrobQ?output_format=mp3_44100_128')
-            self.assertEqual(json.loads(req.data), {'text': '[cheerful] Hola.', 'model_id': 'eleven_v4', 'voice_settings': {'stability': 0.0, 'similarity_boost': 0.75}})
+            self.assertEqual(req.full_url, 'https://api.elevenlabs.io/v1/text-to-speech/J3JSkWXJwqClE1dIxQM9?output_format=mp3_44100_128')
+            self.assertEqual(json.loads(req.data), {'text': '[cheerful] Hola.', 'model_id': 'eleven_v4', 'voice_settings': {'stability': 0.5, 'similarity_boost': 0.75}})
             self.assertEqual(output.read_bytes(), audio)
             self.assertIn('16 créditos', stdout.getvalue())
 

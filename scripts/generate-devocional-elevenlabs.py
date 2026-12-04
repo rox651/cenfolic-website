@@ -15,10 +15,10 @@ from html.parser import HTMLParser
 from zoneinfo import ZoneInfo
 import json
 
-VOICE = "VVBVYefvg7r5n2yHrobQ"  # Yorman Zapata – Podcast, Ads
+VOICE = "J3JSkWXJwqClE1dIxQM9"  # Diego Narrative Clear Soft
 MODEL = "eleven_v4"
 FORMAT = "mp3_44100_128"
-SETTINGS = {"stability": 0.0, "similarity_boost": 0.75}
+SETTINGS = {"stability": 0.5, "similarity_boost": 0.75}
 BOOKS = r"Samuel|Reyes|Crónicas|Corintios|Tesalonicenses|Timoteo|Pedro|Juan"
 ORDINALS = {"1": "Primera", "2": "Segunda", "3": "Tercera"}
 
@@ -152,7 +152,7 @@ def main():
     if not text:
         raise ValueError("El guion está vacío.")
     estimated = len(text)
-    print(f"Modelo {MODEL}, voz Yorman Zapata; {estimated} caracteres (~{estimated} créditos).", flush=True)
+    print(f"Modelo {MODEL}, voz Diego Narrative Clear Soft; {estimated} caracteres (~{estimated} créditos).", flush=True)
     if a.dry_run:
         if a.show_text:
             print(text)
