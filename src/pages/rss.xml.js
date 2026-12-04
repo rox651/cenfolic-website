@@ -20,7 +20,7 @@ export async function GET(context) {
     }
   }
   
-  // PASO 1: Clasificar todos los posts sin llamar a OpenAI. Esto permite
+  // PASO 1: Clasificar todos los posts sin llamar a proveedores TTS. Esto permite
   // detener el build antes de gastar tokens si los hashes fallan en masa.
   console.log(`[RSS] Verificando cambios de contenido para todos los posts...`);
   const audioStats = { unchanged: 0, migrated: 0, generated: 0, failed: 0 };
@@ -80,7 +80,7 @@ export async function GET(context) {
     throw new Error(
       `[RSS] Protección de costo activada: ${pendingCount} audios y ${pendingImageCount} imágenes ` +
       `aparecen pendientes, ` +
-      `pero el máximo permitido es ${maxMediaChanges}. No se llamó a OpenAI.`,
+      `pero el máximo permitido es ${maxMediaChanges}. No se llamó a ningún proveedor TTS.`,
     );
   }
 

@@ -2,6 +2,7 @@ import { writeFile, mkdir, readFile, access } from 'fs/promises';
 import { dirname, join } from 'path';
 import { createHash } from 'crypto';
 import { OpenAI } from 'openai';
+import { selectTts, synthesizeElevenLabs, synthesizeOpenAI } from './tts-providers.mjs';
 
 function calculateLegacyAudioHash(text: string): string {
   return createHash('sha256').update(text, 'utf8').digest('hex');
@@ -145,36 +146,31 @@ export async function generateAudioFile(
     return { url: `/${plan.outputPath}`, status: plan.status };
   }
 
-  const openAiKey = import.meta.env.OPEN_AI_KEY;
-
-  if (!openAiKey) {
-    console.error('OPEN_AI_KEY no encontrada en import.meta.env');
-    throw new Error('OPEN_AI_KEY no está configurada');
-  }
-
-  const client = new OpenAI({
-    apiKey: openAiKey,
-  });
-
   const voiceInstructions = `Use a warm, fresh, upbeat, and expressive delivery that feels like a close friend giving heartfelt advice. Keep a hopeful, motivating tone with a subtle spiritual warmth—never preachy. Use dynamic intonation, clear articulation, and a lively pace (medium-fast) with short intentional pauses for emphasis. Maintain consistent loudness and distance from the mic; avoid volume swings, mumbling, or monotone delivery. Speak in neutral Latin American Spanish.
 Bible references: when a book starts with a number, pronounce it as an ordinal in Spanish (e.g., "1 Reyes 3:15–17" → "Primera de Reyes, tres, quince al diecisiete"). For chapter:verse, say the chapter number, brief pause, then the verse(s); for ranges use "al". Do not read any meta-instructions aloud.`;
 
-  try {
-    const mp3 = await client.audio.speech.create({
-      model: 'gpt-4o-mini-tts-2025-03-20',
-      voice: 'alloy',
-      input: plan.processedText,
-      response_format: 'mp3',
-      instructions: voiceInstructions,
-    });
+  const preferred = (process.env.DEVOTIONAL_TTS_PROVIDER || 'elevenlabs').trim();
+  const synthesize = selectTts({
+    elevenlabs: (text: string) => synthesizeElevenLabs(
+      text,
+      undefined,
+      import.meta.env.ELEVENLABS_API_KEY || process.env.ELEVENLABS_API_KEY,
+    ),
+    openai: (text: string) => {
+      const apiKey = import.meta.env.OPEN_AI_KEY || process.env.OPEN_AI_KEY;
+      if (!apiKey) throw new Error('OPEN_AI_KEY no está configurada');
+      return synthesizeOpenAI(new OpenAI({ apiKey }), text, voiceInstructions);
+    },
+  }, preferred);
 
-    const buffer = Buffer.from(await mp3.arrayBuffer());
+  try {
+    const buffer = await synthesize(plan.processedText);
 
     await writeFile(plan.fullPath, buffer);
     // The shared content hash is persisted after the PNG is also generated.
     return { url: `/${plan.outputPath}`, status: 'generated' };
   } catch (error) {
-    console.error('Error generando audio con OpenAI SDK:', error);
+    console.error('Error generando audio TTS:', error);
     const errorMessage = error instanceof Error ? error.message : String(error);
     throw new Error(`Error al generar audio: ${errorMessage}`);
   }
