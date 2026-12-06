@@ -140,6 +140,8 @@ jobs:
           OPEN_AI_KEY: ${{ secrets.OPEN_AI_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           DEVOTIONAL_TTS_PROVIDER: ${{ vars.DEVOTIONAL_TTS_PROVIDER }}
+          IMPORTANT_DATES_SOURCE: ${{ vars.IMPORTANT_DATES_SOURCE }}
+          IMPORTANT_DATES_ICS_URL: ${{ vars.IMPORTANT_DATES_ICS_URL }}
           MAX_MEDIA_CHANGES: "3"
 
       - name: Copy audio files to dist
