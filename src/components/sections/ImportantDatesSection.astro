@@ -5,12 +5,18 @@ import {
   getFeaturedIndex,
 } from "../../helpers/importantDates";
 
-const currentDate = new Date();
-const sortedDates = [...importantDates].sort(
-  (a, b) => a.due.getTime() - b.due.getTime(),
-);
+import { loadImportantDates } from "../../helpers/importantDatesCalendar.mjs";
 
-const featuredIndex = getFeaturedIndex(sortedDates, currentDate);
+const currentDate = new Date();
+const { dates, calendarLoaded } = await loadImportantDates(importantDates, {
+  mode: process.env.IMPORTANT_DATES_SOURCE,
+  url: process.env.IMPORTANT_DATES_ICS_URL,
+  now: currentDate,
+});
+const sortedDates = [...dates].sort((a, b) => a.due.getTime() - b.due.getTime());
+const featuredIndex = calendarLoaded
+  ? (sortedDates.length ? 0 : -1)
+  : getFeaturedIndex(sortedDates, currentDate);
 ---
 
 <section
@@ -26,12 +32,13 @@ const featuredIndex = getFeaturedIndex(sortedDates, currentDate);
         nuestra Iglesia <span>CENFOLIC</span>.
       </p>
     </header>
+    {sortedDates.length === 0 && <p>No hay eventos próximos por ahora.</p>}
     <div class="important-dates-grid" aria-label="Eventos próximos">
       {
         sortedDates.map((date, index) => {
           const isFeatured = index === featuredIndex;
           const isPast =
-            isPastDate(date.due, currentDate) && !isFeatured;
+            !calendarLoaded && isPastDate(date.due, currentDate) && !isFeatured;
           const classes = [
             "date-card",
             isFeatured ? "date-card-featured" : "",

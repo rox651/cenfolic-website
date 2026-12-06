@@ -3,6 +3,8 @@
   "type": "module",
   "version": "0.0.1",
   "scripts": {
+    "test": "npm run test:dates && npm run test:tts",
+    "test:dates": "node --test tests/important-dates-calendar.test.mjs",
     "test:tts": "node --test tests/devotional-tts.test.mjs && python3 -B -m unittest discover -s scripts -p test_generate_devocional_elevenlabs.py",
     "dev": "astro dev",
     "build": "astro build",
@@ -17,6 +19,7 @@
     "astro": "^5.16.4",
     "html2canvas": "^1.4.1",
     "jsdom": "^27.3.0",
+    "node-ical": "0.27.7",
     "openai": "^6.10.0"
   },
   "devDependencies": {
