@@ -54,24 +54,28 @@ test('an OpenAI fallback error is surfaced without a retry', async () => {
   assert.deepEqual(calls, [['elevenlabs', 'Texto'], ['openai', 'Texto']]);
 });
 
-test('OpenAI sends configured model and instructions, and returns audio bytes', async () => {
-  let request;
-  const client = { audio: { speech: { create: async (args) => {
-    request = args;
-    return new Response(new Uint8Array([1, 2, 3]));
-  } } } };
-  const audio = await synthesizeOpenAI(client, 'Texto', 'Instrucciones');
-  assert.deepEqual(request, {
-    model: 'gpt-4o-mini-tts-2025-03-20', voice: 'alloy', input: 'Texto',
-    response_format: 'mp3', instructions: 'Instrucciones',
-  });
+test('OpenAI adapter returns the generated MP3 and cleans its temporary files', async () => {
+  let location;
+  const audio = await synthesizeOpenAI('Texto', async ({script, input, output, instructionsPath, apiKey}) => {
+    assert.match(script, /generate-devocional-openai\.py$/);
+    assert.equal(await readFile(input, 'utf8'), 'Texto');
+    assert.equal(await readFile(instructionsPath, 'utf8'), 'Instrucciones');
+    assert.equal(apiKey, 'test-key');
+    await writeFile(output, Buffer.from([1, 2, 3]));
+    location = output;
+    return 0;
+  }, 'test-key', 'Instrucciones');
   assert.deepEqual(audio, Buffer.from([1, 2, 3]));
+  await assert.rejects(readFile(location), {code:'ENOENT'});
 });
 
-test('OpenAI adapter propagates provider errors unchanged', async () => {
-  const error = new Error('unavailable');
-  const client = { audio: { speech: { create: async () => { throw error; } } } };
-  await assert.rejects(synthesizeOpenAI(client, 'Texto', ''), (actual) => actual === error);
+test('OpenAI adapter rejects missing credentials, mismatches and empty MP3', async () => {
+  await assert.rejects(synthesizeOpenAI('Texto', async () => assert.fail(), ''), /OPEN_AI_KEY/);
+  await assert.rejects(synthesizeOpenAI('Texto', async () => 4, 'test-key'), /transcripción/);
+  await assert.rejects(synthesizeOpenAI('Texto', async ({output}) => {
+    await writeFile(output, '');
+    return 0;
+  }, 'test-key'), /audio vacío/);
 });
 
 test('ElevenLabs adapter uses local script with the expected text and reads its MP3', async () => {

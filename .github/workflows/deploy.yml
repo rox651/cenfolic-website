@@ -31,6 +31,16 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Install OpenAI audio fallback dependencies
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          python3 -m venv "$RUNNER_TEMP/cenfolic-tts"
+          "$RUNNER_TEMP/cenfolic-tts/bin/python" -m pip install -r scripts/requirements-openai-tts.txt
+          echo "DEVOTIONAL_OPENAI_PYTHON=$RUNNER_TEMP/cenfolic-tts/bin/python" >> "$GITHUB_ENV"
+
       - name: Install Chrome for Puppeteer
         run: bun x puppeteer browsers install chrome
 
