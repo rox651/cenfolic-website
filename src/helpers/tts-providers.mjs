@@ -20,16 +20,44 @@ export function selectTts(providers, preferred = 'elevenlabs') {
   };
 }
 
-/** @param {{audio: {speech: {create: (params: any) => Promise<{arrayBuffer: () => Promise<ArrayBuffer>}>}}}} client
- * @param {string} text @param {string} instructions */
-export async function synthesizeOpenAI(client, text, instructions) {
-  const mp3 = await client.audio.speech.create({
-    model: 'gpt-4o-mini-tts-2025-03-20', voice: 'alloy', input: text,
-    response_format: 'mp3', instructions,
+export function runOpenAI({ script, input, output, instructionsPath, apiKey }) {
+  return new Promise((done, reject) => {
+    const child = spawn(process.env.DEVOTIONAL_OPENAI_PYTHON || 'python3',
+      ['-B', script, '--input', input, '--output', output, '--instructions', instructionsPath], {
+        env: { PATH: process.env.PATH, HOME: process.env.HOME, LANG: 'C.UTF-8',
+          HTTPS_PROXY: process.env.HTTPS_PROXY, NO_PROXY: process.env.NO_PROXY,
+          SSL_CERT_FILE: process.env.SSL_CERT_FILE, OPEN_AI_KEY: apiKey },
+        stdio: 'ignore',
+        timeout: 165_000,
+      });
+    child.once('error', reject);
+    child.once('close', (code, signal) => {
+      if (signal) reject(new Error('La síntesis OpenAI terminó con señal ' + signal + '.'));
+      else done(code);
+    });
   });
-  const audio = Buffer.from(await mp3.arrayBuffer());
-  if (!audio.length) throw new Error('OpenAI devolvió audio vacío.');
-  return audio;
+}
+
+export async function synthesizeOpenAI(text, run = runOpenAI, apiKey = process.env.OPEN_AI_KEY, instructions = '') {
+  if (!apiKey?.trim()) throw new Error('OPEN_AI_KEY no está configurada.');
+  const directory = await mkdtemp(join(tmpdir(), 'cenfolic-openai-'));
+  const script = resolve('scripts', 'generate-devocional-openai.py');
+  const input = join(directory, 'input.txt');
+  const output = join(directory, 'audio.mp3');
+  const instructionsPath = join(directory, 'instructions.txt');
+  try {
+    await writeFile(input, text, { encoding: 'utf8', mode: 0o600 });
+    await writeFile(instructionsPath, instructions, { encoding: 'utf8', mode: 0o600 });
+    const code = await run({ script, input, output, instructionsPath, apiKey });
+    if (code === 4) throw new Error('La transcripción de OpenAI no coincide con el guion.');
+    if (code === 5) throw new Error('OpenAI Realtime rechazó la conexión; revisa acceso y permisos.');
+    if (code !== 0) throw new Error('La síntesis OpenAI terminó con código ' + code + '.');
+    const audio = await readFile(output);
+    if (!audio.length) throw new Error('OpenAI devolvió audio vacío.');
+    return audio;
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 }
 
 export function runElevenLabs({ script, input, output, apiKey }) {

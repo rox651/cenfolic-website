@@ -1,7 +1,6 @@
 import { writeFile, mkdir, readFile, access } from 'fs/promises';
 import { dirname, join } from 'path';
 import { createHash } from 'crypto';
-import { OpenAI } from 'openai';
 import { selectTts, synthesizeElevenLabs, synthesizeOpenAI } from './tts-providers.mjs';
 
 function calculateLegacyAudioHash(text: string): string {
@@ -156,11 +155,12 @@ Bible references: when a book starts with a number, pronounce it as an ordinal i
       undefined,
       import.meta.env.ELEVENLABS_API_KEY || process.env.ELEVENLABS_API_KEY,
     ),
-    openai: (text: string) => {
-      const apiKey = import.meta.env.OPEN_AI_KEY || process.env.OPEN_AI_KEY;
-      if (!apiKey) throw new Error('OPEN_AI_KEY no está configurada');
-      return synthesizeOpenAI(new OpenAI({ apiKey }), text, voiceInstructions);
-    },
+    openai: (text: string) => synthesizeOpenAI(
+      text,
+      undefined,
+      import.meta.env.OPEN_AI_KEY || process.env.OPEN_AI_KEY,
+      voiceInstructions,
+    ),
   }, preferred);
 
   try {
