@@ -25,6 +25,8 @@ class Wire:
     def recv(self, **kw): return json.dumps(next(self.events))
 
 class Tests(unittest.TestCase):
+    def test_uses_full_realtime_model(self):
+        self.assertEqual(tts.MODEL, "gpt-realtime-2.1")
     def test_complete_audio_is_playable(self):
         ws = Wire()
         pcm,_ = synthesize(ws,SCRIPT)

@@ -10,7 +10,7 @@ import time
 import unicodedata
 from pathlib import Path
 
-MODEL = "gpt-realtime-2.1-mini"
+MODEL = "gpt-realtime-2.1"
 VOICE = "alloy"
 RATE = 24000
 
