@@ -49,47 +49,12 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.SSH_KEY }}
 
-      - name: Debug SSH connection
-        env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_PORT: ${{ secrets.SSH_PORT }}
-        run: |
-          set -euo pipefail
-          if [ -z "$SSH_HOST" ]; then
-            echo "SSH_HOST secret is empty"
-            exit 1
-          fi
-          if [ -z "$SSH_PORT" ]; then
-            echo "SSH_PORT secret is empty"
-            exit 1
-          fi
-          echo "Checking SSH connectivity..."
-          nc -vz -w 20 "$SSH_HOST" "$SSH_PORT"
-
-      - name: Add known_hosts
-        env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_PORT: ${{ secrets.SSH_PORT }}
-        run: |
-          set -euo pipefail
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          ssh-keyscan -T 30 -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
-          chmod 644 ~/.ssh/known_hosts
-
       - name: Verify SSH connection
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_PORT: ${{ secrets.SSH_PORT }}
           SSH_USER: ${{ secrets.SSH_USER }}
-        run: |
-          set -euo pipefail
-          ssh -p "$SSH_PORT" \
-            -o BatchMode=yes \
-            -o ConnectTimeout=20 \
-            -o ServerAliveInterval=15 \
-            -o ServerAliveCountMax=2 \
-            "$SSH_USER@$SSH_HOST" "pwd"
+        run: bash scripts/verify-deploy-ssh.sh
 
       - name: Download existing audio files from Hostinger
         env:
