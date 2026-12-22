@@ -3,7 +3,8 @@
   "type": "module",
   "version": "0.0.1",
   "scripts": {
-    "test": "npm run test:dates && npm run test:tts",
+    "test": "npm run test:dates && npm run test:tts && npm run test:ssh",
+    "test:ssh": "python3 -B -m unittest discover -s tests -p test_deploy_ssh.py",
     "test:dates": "node --test tests/important-dates-calendar.test.mjs",
     "test:tts": "node --test tests/devotional-tts.test.mjs && python3 -B -m unittest discover -s scripts -p 'test_generate_devocional_*.py'",
     "dev": "astro dev",
