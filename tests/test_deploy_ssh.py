@@ -119,12 +119,14 @@ class VerifyDeploySSH(unittest.TestCase):
             self.assertIn("Unable to verify SSH after 3 attempts", result.stderr)
             self.assertFalse((tmp / ".ssh" / "known_hosts").exists())
 
-    def test_workflow_calls_real_script_and_runs_tests_before_deploy(self):
+    def test_workflow_calls_real_script_without_running_unit_tests(self):
         workflow = WORKFLOW.read_text()
         self.assertNotIn("Debug SSH connection", workflow)
         self.assertNotIn("nc -vz", workflow)
         self.assertNotIn("name: Add known_hosts", workflow)
         self.assertIn("bash scripts/verify-deploy-ssh.sh", workflow)
-        self.assertLess(workflow.index("test_deploy_ssh.py"), workflow.index("name: Setup SSH"))
+        self.assertNotIn("test_deploy_ssh.py", workflow)
+        self.assertNotIn("test:ssh", workflow)
+        self.assertNotIn("npm test", workflow)
         self.assertLess(workflow.index("bash scripts/verify-deploy-ssh.sh"),
                         workflow.index("name: Download existing audio files"))

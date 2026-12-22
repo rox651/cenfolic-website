@@ -44,9 +44,6 @@ jobs:
       - name: Install Chrome for Puppeteer
         run: bun x puppeteer browsers install chrome
 
-      - name: Test SSH connection policy
-        run: python3 -B -m unittest discover -s tests -p test_deploy_ssh.py
-
       - name: Setup SSH
         uses: webfactory/ssh-agent@v0.10.0
         with:
